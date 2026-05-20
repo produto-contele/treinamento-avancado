@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treinamento Avançado - Contele Teams</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --blue-primary: #2563EB;
+            --blue-secondary: #0F172A;
+            --bg-page: #F8FAFC;
+            --card-border: #E2E8F0;
+            --text-dark: #1E293B;
+            --text-gray: #64748B;
+            --sidebar-width: 280px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100%;
+            background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+            color: white;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 25px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+
+        .sidebar-header { text-align: center; margin-bottom: 20px; }
+        .logo-mini { width: 140px; margin-bottom: 15px; filter: brightness(0) invert(1); }
+        .sidebar-title { 
+            font-size: 11px; font-weight: 800; color: #94A3B8; 
+            text-transform: uppercase; letter-spacing: 1px; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;
+        }
+
+        .index-list { list-style: none; overflow-y: auto; flex: 1; margin-top: 15px; }
+        .index-list::-webkit-scrollbar { width: 4px; }
+        .index-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        
+        .index-group { font-size: 10px; font-weight: 700; color: #64748B; margin: 15px 0 5px 10px; text-transform: uppercase; }
+        
+        .index-item { 
+            padding: 10px 12px; margin-bottom: 4px; border-radius: 8px; 
+            cursor: pointer; font-size: 12px; font-weight: 500; 
+            transition: all 0.2s ease; color: #CBD5E1; display: flex; align-items: center; gap: 8px;
+        }
+        .index-item:hover { background: rgba(255,255,255,0.08); color: white; }
+        .index-item.active-nav { background: var(--blue-primary); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+
+        /* Área do Slide */
+        #presentation-container { 
+            width: calc(100% - var(--sidebar-width)); 
+            height: 100%; position: relative; 
+            background-image: radial-gradient(#E2E8F0 1px, transparent 1px); 
+            background-size: 24px 24px; 
+        }
+
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            padding: 40px 60px; opacity: 0; visibility: hidden;
+            transition: opacity 0.4s ease;
+            display: flex; flex-direction: column;
+            overflow-y: auto;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+
+        /* Capa */
+        .slide-cover { justify-content: center; align-items: center; text-align: center; background: white; }
+        .logo-cover { width: 420px; margin-bottom: 30px; }
+        h1 { font-size: 44px; font-weight: 800; color: var(--blue-secondary); margin-bottom: 10px; }
+        .subtitle-cover { font-size: 18px; color: var(--text-gray); }
+
+        /* Conteúdo dos Slides */
+        .detail-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; flex: 1; margin-bottom: 80px; }
+        
+        .detail-card-updated { 
+            background: white; border-radius: 20px; padding: 35px; border: 1px solid var(--card-border); 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02); height: max-content;
+        }
+
+        h2 { font-size: 24px; font-weight: 800; margin-bottom: 20px; color: var(--blue-secondary); display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--card-border); padding-bottom: 15px; }
+
+        .briefing-text { font-size: 14px; line-height: 1.7; color: var(--text-gray); margin-bottom: 20px; text-align: justify; }
+        .briefing-text strong { color: var(--blue-secondary); font-weight: 700; }
+
+        /* Evidência e Inputs */
+        .evidence-container { margin-top: 25px; padding: 20px; background: #F0FDF4; border: 1px dashed #22C55E; border-radius: 12px; }
+        .evidence-container label { display: block; font-size: 12px; font-weight: 800; color: #166534; margin-bottom: 8px; text-transform: uppercase; }
+        
+        .input-field { width: 100%; padding: 12px; border: 1px solid var(--card-border); border-radius: 8px; font-family: inherit; font-size: 13px; outline: none; transition: 0.2s; }
+        .input-field:focus { border-color: var(--blue-primary); }
+
+        .question-item { background: #F8FAFC; padding: 20px; border-radius: 12px; border-left: 4px solid var(--blue-primary); margin-bottom: 20px; page-break-inside: avoid; }
+        .q-title { font-size: 14px; font-weight: 700; color: var(--blue-secondary); margin-bottom: 12px; }
+        
+        textarea.input-field { min-height: 80px; resize: vertical; }
+        
+        /* Contador de caracteres (Visual UX) */
+        .char-counter-text { font-size: 10px; color: #94A3B8; text-align: right; margin-top: 5px; display: block; }
+
+        /* Coluna Visual e Botão */
+        .detail-visual-col { 
+            background: white; border-radius: 20px; border: 1px dashed var(--card-border); 
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 40px 20px; height: max-content; position: sticky; top: 0;
+        }
+        .main-icon { font-size: 80px; color: #E2E8F0; margin-bottom: 20px; }
+        .timer { background: #F1F5F9; padding: 10px 25px; border-radius: 50px; font-weight: 800; font-size: 14px; margin-bottom: 30px; color: var(--blue-secondary); display: flex; align-items: center; gap: 10px; }
+
+        .btn-export {
+            background: var(--blue-secondary); color: white; border: none; padding: 15px 25px; border-radius: 10px; 
+            font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s; width: 100%;
+        }
+        .btn-export:hover { background: var(--blue-primary); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        /* Controles */
+        .controls { position: fixed; bottom: 30px; right: 40px; display: flex; gap: 12px; z-index: 100; }
+        .btn-nav { 
+            background: white; border: 1px solid var(--card-border); padding: 12px 25px; border-radius: 50px; 
+            font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); color: var(--blue-secondary);
+        }
+        .btn-nav:hover:not(:disabled) { background: var(--blue-primary); color: white; border-color: var(--blue-primary); }
+        .btn-nav:disabled { opacity: 0.5; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-mini">
+        </div>
+        <div class="sidebar-title">Treinamento Especialista</div>
+        <ul class="index-list">
+            <li class="index-item active-nav" onclick="goToSlide(0)"><i class="fa-solid fa-house"></i> Início</li>
+            
+            <div class="index-group">Formulários</div>
+            <li class="index-item" onclick="goToSlide(1)"><i class="fa-solid fa-dumbbell"></i> Exercício Elevadores</li>
+            <li class="index-item" onclick="goToSlide(2)"><i class="fa-solid fa-clipboard-question"></i> Questões Formulários</li>
+
+            <div class="index-group">Reembolso</div>
+            <li class="index-item" onclick="goToSlide(3)"><i class="fa-solid fa-dumbbell"></i> Exercício KM / Avulso</li>
+            <li class="index-item" onclick="goToSlide(4)"><i class="fa-solid fa-clipboard-question"></i> Questões Reembolso I</li>
+            <li class="index-item" onclick="goToSlide(5)"><i class="fa-solid fa-clipboard-question"></i> Questões Reembolso II</li>
+
+            <div class="index-group">Agenda & Mapa</div>
+            <li class="index-item" onclick="goToSlide(6)"><i class="fa-solid fa-dumbbell"></i> Exercício Planejamento</li>
+            <li class="index-item" onclick="goToSlide(7)"><i class="fa-solid fa-clipboard-question"></i> Questões Agenda</li>
+            <li class="index-item" onclick="goToSlide(8)"><i class="fa-solid fa-clipboard-question"></i> Questões Mapa I</li>
+            <li class="index-item" onclick="goToSlide(9)"><i class="fa-solid fa-clipboard-question"></i> Questões Mapa II</li>
+
+            <div class="index-group">Relatórios</div>
+            <li class="index-item" onclick="goToSlide(10)"><i class="fa-solid fa-dumbbell"></i> Exercício Leonardo Matos</li>
+            <li class="index-item" onclick="goToSlide(11)"><i class="fa-solid fa-clipboard-question"></i> Questões Relatórios I</li>
+            <li class="index-item" onclick="goToSlide(12)"><i class="fa-solid fa-clipboard-question"></i> Questões Relatórios II</li>
+
+            <div class="index-group">Atendimento (Desk)</div>
+            <li class="index-item" onclick="goToSlide(13)"><i class="fa-solid fa-dumbbell"></i> Exercício Desk Elevadores</li>
+            <li class="index-item" onclick="goToSlide(14)"><i class="fa-solid fa-clipboard-question"></i> Questões Desk I</li>
+            <li class="index-item" onclick="goToSlide(15)"><i class="fa-solid fa-clipboard-question"></i> Questões Desk II</li>
+
+            <div class="index-group">Produtos & Locais</div>
+            <li class="index-item" onclick="goToSlide(16)"><i class="fa-solid fa-clipboard-question"></i> Questões Produtos</li>
+            <li class="index-item" onclick="goToSlide(17)"><i class="fa-solid fa-dumbbell"></i> Exercício Importação</li>
+            <li class="index-item" onclick="goToSlide(18)"><i class="fa-solid fa-clipboard-question"></i> Questões Locais I</li>
+            <li class="index-item" onclick="goToSlide(19)"><i class="fa-solid fa-clipboard-question"></i> Questões Locais II</li>
+            <li class="index-item" onclick="goToSlide(20)"><i class="fa-solid fa-clipboard-question"></i> Questões Locais III</li>
+
+            <div class="index-group">Configurações</div>
+            <li class="index-item" onclick="goToSlide(21)"><i class="fa-solid fa-clipboard-question"></i> Configurações I</li>
+            <li class="index-item" onclick="goToSlide(22)"><i class="fa-solid fa-clipboard-question"></i> Configurações II</li>
+        </ul>
+    </div>
+
+    <div id="presentation-container">
+        
+        <div class="slide slide-cover active">
+            <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" class="logo-cover">
+            <h1>Treinamento Avançado</h1>
+            <p class="subtitle-cover">Capacitação Especialista Contele Teams 2025</p>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-dumbbell"></i> Exercício: Formulários</h2>
+                    <div class="briefing-text">
+                        <p>Uma empresa de <strong>manutenção de Elevadores</strong> precisa de um formulário. Ele deve solicitar o serial do equipamento (apenas números), 3 a 5 fotos da cabina e questionar o tipo de manutenção: <strong>Preventiva, Corretiva ou Emergência</strong>.</p>
+                        <p>Se for Emergência, fotos mínimas sobem para 5 e máximo 10. Todas as questões são obrigatórias, exceto o comentário final.</p>
+                        <p><strong>Regras de Notificação:</strong> Emergência via WhatsApp, Corretiva via e-mail. Indique como configurar. Além disso, anexe o relatório de visita anterior.</p>
+                        <p>O técnico deve indicar a deterioração do cabo (em %) quando for <strong>Aço Galvanizado</strong> (não Inoxidável/Revestido). O cliente não pode ver o formulário na OS e deve haver a mensagem: <em>“Contele Elevadores - Registro de manutenção realizada”</em>.</p>
+                        <p>Por fim, indique o caminho para integrar os dados via API com o software do cliente.</p>
+                    </div>
+                    <div class="evidence-container">
+                        <label>Link da Evidência (Google Drive/Loom):</label>
+                        <input type="text" class="input-field pdf-value" maxlength="3000" placeholder="Cole aqui o link da sua realização...">
+                        <span class="char-counter-text">Máx 3000 caracteres</span>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-elevator main-icon"></i>
+                    <div class="timer"><i class="fa-solid fa-clock"></i> 30 min</div>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Exercício</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Questões: Formulários</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Quais tipos de questão possuem funções exclusivas do App?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Qual a diferença técnica entre Foto e Imagem no sistema?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Onde o cliente poderia aplicar a opção de questão "Localização"?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-list-check main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-dumbbell"></i> Exercício: Reembolso</h2>
+                    <div class="briefing-text">
+                        <p>Cálculo de valor por KM para um <strong>VW Polo 1.0 (2025)</strong>, média de 11 km/l (gasolina). Empresa paga IPVA, Seguro (R$ 158,33/mês) e Licenciamento SP. Trajeto fixo: FIESP até Santos (Rua Luis Alberto Martins, 20).</p>
+                        <p>Explique como chegou no resultado médio. Configure também o reembolso Avulso para <strong>Vale-Refeição (R$50), Estacionamento (R$30) e Pedágio (R$25)</strong>.</p>
+                        <p>Obrigatoriedade de fotos nos comprovantes, exceto pedágio vinculado ao local.</p>
+                    </div>
+                    <div class="evidence-container">
+                        <label>Link da Evidência:</label>
+                        <input type="text" class="input-field pdf-value" maxlength="3000" placeholder="Link do Drive ou gravação...">
+                        <span class="char-counter-text">Máx 3000 caracteres</span>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-car main-icon"></i>
+                    <div class="timer"><i class="fa-solid fa-clock"></i> 30 min</div>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Exercício</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Questões: Reembolso I</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Como sugerir relatório com Banco, Agência, Conta e CPF?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">É possível criar regra de reembolso Avulso para apenas um usuário?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-receipt main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Questões: Reembolso II</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Como o sistema realiza o cálculo da quilometragem percorrida?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Como não contabilizar uma visita específica no reembolso?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-calculator main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-dumbbell"></i> Exercício: Agenda</h2>
+                    <div class="briefing-text">
+                        <p>Crie um Planejamento na conta Treinamento Produto com <strong>150 locais</strong> em Santos, São Vicente ou Guarujá. Origem: Contelesis. Nome: <em>Planejamento - 03 - [Nome]</em>.</p>
+                        <p>Máximo 10 visitas/dia, 20 dias e limite de 6km diários. Na Agenda, as visitas do último dia devem ser adiadas em 1 dia, canceladas e com final da OS marcado com "X".</p>
+                    </div>
+                    <div class="evidence-container">
+                        <label>Link da Evidência:</label>
+                        <input type="text" class="input-field pdf-value" maxlength="3000" placeholder="Link do Drive ou gravação...">
+                        <span class="char-counter-text">Máx 3000 caracteres</span>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-calendar-check main-icon"></i>
+                    <div class="timer"><i class="fa-solid fa-clock"></i> 30 min</div>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Exercício</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Questões: Agenda</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Qual software externo permite agendamento integrado ao Contele?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">O agendamento por "Melhor Rota" considera caminho mais curto ou rápido?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-route main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Mapa I</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Qual a referência de precisão para uma coordenada de endereço?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Como criar local com precisão total sem clicar sobre o mapa?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-map-location-dot main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Mapa II</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">O que o ícone de alerta vermelho representa no monitoramento?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Qual a margem recomendada pela Contele para diferença de KM?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-satellite main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-dumbbell"></i> Exercício: Relatórios</h2>
+                    <div class="briefing-text">
+                        <p>Caso <strong>Leonardo Matos</strong>: Auditoria para processo judicial (Horas Extras). Usuário inativo há 1 mês.</p>
+                        <p>Extração de visitas em <strong>Santos com Check-out realizado</strong>. Entregue o resultado em Planilha e PDF com detalhes máximos.</p>
+                    </div>
+                    <div class="evidence-container">
+                        <label>Link da Evidência:</label>
+                        <input type="text" class="input-field pdf-value" maxlength="3000" placeholder="Link do Drive com os arquivos extraídos...">
+                        <span class="char-counter-text">Máx 3000 caracteres</span>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-file-invoice main-icon"></i>
+                    <div class="timer"><i class="fa-solid fa-clock"></i> 30 min</div>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Exercício</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Relatórios I</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Qual tipo de arquivo é gerado ao baixar fotos no relatório?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Se houver check-in e não check-out, qual o status da visita?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-images main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Relatórios II</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Como receber informações em tempo real de visitas alteradas?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Qual ferramenta provê dados cruzados calculados visualmente?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-database main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-dumbbell"></i> Exercício: Contele Desk</h2>
+                    <div class="briefing-text">
+                        <p>Simulação Elevadores no Desk. Configure formulário de abertura (5 questões) com capa e anexos.</p>
+                        <p>Cliente não recebe e-mail de interação, somente resolvido. SLA: 2h, 1d, 3d. Proibir exclusão por usuário padrão.</p>
+                        <p>Chamado emergencial: Elevador parado por queda de energia. Mensagem interna privada indicando pessoas presas.</p>
+                    </div>
+                    <div class="evidence-container">
+                        <label>Link da Evidência:</label>
+                        <input type="text" class="input-field pdf-value" maxlength="3000" placeholder="Link da simulação...">
+                        <span class="char-counter-text">Máx 3000 caracteres</span>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-headset main-icon"></i>
+                    <div class="timer"><i class="fa-solid fa-clock"></i> 30 min</div>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Exercício</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Contele Desk I</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Quais são as prioridades de SLA disponíveis?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Como é definido o endereço de e-mail padrão da conta?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-hourglass-half main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Contele Desk II</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">O que ocorre visualmente quando o SLA é ultrapassado?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Quais status de chamados podem ser vistos no Dashboard?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-chart-simple main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Módulo: Produtos</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">O que é exportado no botão "Exportar Códigos"?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Como exibir os valores dos produtos na Ordem de Serviço?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-boxes-stacked main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-dumbbell"></i> Exercício: Locais</h2>
+                    <div class="briefing-text">
+                        <p>Descubra o erro na planilha do cliente e realize a importação. Link da planilha:</p>
+                        <p style="word-break: break-all;">
+                            <a href="https://docs.google.com/spreadsheets/d/1EgQSAx0M8BUGapN-8x8hCU5hqpYuK9sM8PrWBhNNey4/edit?gid=0#gid=0" target="_blank" style="color:var(--blue-primary); font-weight:600;">
+                                Acessar Planilha
+                            </a>
+                        </p>
+                    </div>
+                    <div class="evidence-container">
+                        <label>Link da Evidência:</label>
+                        <input type="text" class="input-field pdf-value" maxlength="3000" placeholder="Link documentando a correção.">
+                        <span class="char-counter-text">Máx 3000 caracteres</span>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-address-book main-icon"></i>
+                    <div class="timer"><i class="fa-solid fa-clock"></i> 30 min</div>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Exercício</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Gestão de Locais I</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Qual o formato e codificação para importação de locais?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Qual frase deve ser inserida para confirmar a exclusão?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-map-pin main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Gestão de Locais II</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Como saber em tempo real quando um Local é alterado?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-suitcase main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Gestão de Locais III</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">O que ocorre com visitas "Completa" quando o local é excluído?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-cloud-arrow-down main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Configurações I</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Onde é utilizado o Código da Empresa?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Qual o limite de motivos de recusa de visitas?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-gears main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="detail-grid">
+                <div class="detail-card-updated">
+                    <h2><i class="fa-solid fa-clipboard-question"></i> Configurações II</h2>
+                    <div class="questions-list">
+                        <div class="question-item">
+                            <div class="q-title">Qual o tamanho ideal do logo para a Ordem de Serviço?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                        <div class="question-item">
+                            <div class="q-title">Onde verificar as chaves e autenticação de API?</div>
+                            <textarea class="input-field pdf-value" maxlength="3000" placeholder="Sua resposta..."></textarea>
+                            <span class="char-counter-text">Máx 3000 caracteres</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-visual-col">
+                    <i class="fa-solid fa-screwdriver-wrench main-icon"></i>
+                    <button class="btn-export" onclick="generatePDF(this)"><i class="fa-solid fa-file-pdf"></i> Exportar Respostas</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-nav" id="prevBtn" onclick="prevSlide()" disabled><i class="fa-solid fa-chevron-left"></i> Anterior</button>
+            <button class="btn-nav" id="nextBtn" onclick="nextSlide()">Próximo <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const sidebarItems = document.querySelectorAll('.index-item');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateUI() {
+            slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+            sidebarItems.forEach((s, i) => s.classList.toggle('active-nav', i === currentSlide));
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+        }
+
+        function nextSlide() { if(currentSlide < slides.length -1) { currentSlide++; updateUI(); } }
+        function prevSlide() { if(currentSlide > 0) { currentSlide--; updateUI(); } }
+        function goToSlide(i) { currentSlide = i; updateUI(); }
+
+        // Lógica de PDF com correção de quebra de palavras longas
+        async function generatePDF(btn) {
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gerando...';
+            btn.disabled = true;
+
+            const slide = btn.closest('.slide');
+            
+            const printArea = document.createElement('div');
+            printArea.style.padding = '40px';
+            printArea.style.color = '#1e293b';
+            printArea.style.backgroundColor = '#ffffff';
+            printArea.style.width = '750px'; 
+            
+            const header = `
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #2563EB; padding-bottom:15px; margin-bottom:30px;">
+                    <img src="https://i.ibb.co/YFRS0XGF/oie-transparent.png" style="width:120px;">
+                    <div style="text-align:right;">
+                        <h4 style="margin:0; color:#0F172A;">Avaliação de Treinamento</h4>
+                        <small style="color:#64748B;">Contele Teams - Especialista</small>
+                    </div>
+                </div>
+            `;
+            printArea.innerHTML = header;
+
+            const title = slide.querySelector('h2').innerText;
+            printArea.innerHTML += `<h2 style="color:#0F172A; font-size:22px; margin-bottom:20px;">${title}</h2>`;
+
+            const briefing = slide.querySelector('.briefing-text');
+            if(briefing) {
+                printArea.innerHTML += `<div style="background:#F8FAFC; padding:15px; border-radius:8px; font-size:12px; line-height:1.6; margin-bottom:25px; border:1px solid #E2E8F0;">${briefing.innerHTML}</div>`;
+            }
+
+            const contentNodes = slide.querySelectorAll('.evidence-container, .question-item');
+            contentNodes.forEach(node => {
+                const clone = node.cloneNode(true);
+                const originalInput = node.querySelector('.pdf-value');
+                const clonedInput = clone.querySelector('.pdf-value');
+                
+                // Removendo contadores visuais do PDF gerado
+                const counter = clone.querySelector('.char-counter-text');
+                if(counter) counter.remove();
+                
+                if(originalInput && clonedInput) {
+                    const value = originalInput.value.trim() || "[Não respondido]";
+                    const textDiv = document.createElement('div');
+                    
+                    // CORREÇÃO CRÍTICA PARA QUEBRA DE PALAVRAS (WORD-WRAP)
+                    textDiv.style.marginTop = '10px';
+                    textDiv.style.padding = '12px';
+                    textDiv.style.backgroundColor = '#ffffff';
+                    textDiv.style.border = '1px solid #CBD5E1';
+                    textDiv.style.borderRadius = '6px';
+                    textDiv.style.fontSize = '13px';
+                    textDiv.style.whiteSpace = 'pre-wrap';
+                    textDiv.style.wordWrap = 'break-word'; // Força quebra de strings contínuas
+                    textDiv.style.overflowWrap = 'break-word'; // Força quebra de strings contínuas
+                    textDiv.style.wordBreak = 'break-word'; // Força quebra de strings contínuas
+                    textDiv.style.color = '#0F172A';
+                    
+                    textDiv.innerText = value;
+                    clonedInput.parentNode.replaceChild(textDiv, clonedInput);
+                }
+                
+                clone.style.boxShadow = 'none';
+                clone.style.marginBottom = '20px';
+                clone.style.borderLeft = '4px solid #2563EB';
+                printArea.appendChild(clone);
+            });
+
+            const opt = {
+                margin: 10,
+                filename: 'Contele_Treinamento_Realizado.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            try {
+                await html2pdf().set(opt).from(printArea).save();
+            } catch (e) {
+                alert("Erro ao gerar PDF.");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
